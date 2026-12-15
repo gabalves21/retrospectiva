@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Retrospectiva 2026 • Gabriel & Larissa</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Plus Jakarta Sans & Caveat -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Plus+Jakarta+Sans:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --font-main: 'Plus Jakarta Sans', sans-serif;
+            --font-hand: 'Caveat', cursive;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: var(--font-main);
+            background-color: #09090b;
+            color: #ffffff;
+            overflow: hidden;
+            height: 100dvh;
+            width: 100vw;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Fundo ambiente desfocado para telas maiores (Desktop) */
+        .ambient-bg {
+            position: fixed;
+            inset: -20%;
+            background: radial-gradient(circle at 20% 20%, #1DB954 0%, transparent 45%),
+                        radial-gradient(circle at 80% 80%, #7D2AE8 0%, transparent 45%),
+                        radial-gradient(circle at 50% 50%, #0A0E27 0%, #050507 100%);
+            filter: blur(70px);
+            opacity: 0.45;
+            z-index: 0;
+            transition: background 1s ease;
+        }
+
+        /* Container principal estilo Story Mobile */
+        .story-shell {
+            position: relative;
+            width: 100%;
+            height: 100dvh;
+            max-width: 430px;
+            background: #121212;
+            overflow: hidden;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 25px 70px rgba(0, 0, 0, 0.85);
+        }
+
+        @media (min-width: 480px) {
+            .story-shell {
+                height: 92dvh;
+                max-height: 860px;
+                border-radius: 28px;
+                border: 1px solid rgba(255, 255, 255, 0.12);
+            }
+        }
+
+        /* Barra de progresso segmentada no topo */
+        .progress-container {
+            position: absolute;
+            top: 14px;
+            left: 14px;
+            right: 14px;
+            display: flex;
+            gap: 5px;
+            z-index: 50;
+        }
+
+        .progress-segment {
+            flex: 1;
+            height: 3.5px;
+            background: rgba(255, 255, 255, 0.28);
+            border-radius: 99px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: #ffffff;
+            border-radius: 99px;
+            transition: width 0.05s linear;
+        }
+
+        /* Player de música flutuante */
+        .music-pill {
+            position: absolute;
+            top: 28px;
+            left: 14px;
+            right: 14px;
+            z-index: 50;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(15, 15, 20, 0.55);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            padding: 7px 12px;
+            border-radius: 999px;
+        }
+
+        .eq-bars {
+            display: flex;
+            align-items: flex-end;
+            gap: 2px;
+            height: 14px;
+            width: 14px;
+        }
+
+        .eq-bar {
+            width: 3px;
+            background: #1DB954;
+            border-radius: 2px;
+            height: 4px;
+            transition: height 0.2s ease;
+        }
+
+        .playing .eq-bar:nth-child(1) { animation: eq 0.7s infinite ease-in-out alternate; }
+        .playing .eq-bar:nth-child(2) { animation: eq 0.5s infinite ease-in-out alternate 0.2s; }
+        .playing .eq-bar:nth-child(3) { animation: eq 0.8s infinite ease-in-out alternate 0.1s; }
+
+        @keyframes eq {
+            0% { height: 3px; }
+            100% { height: 14px; }
+        }
+
+        /* Slides individuais */
+        .slide {
+            position: absolute;
+            inset: 0;
+            padding: 84px 22px 28px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(1.04);
+            transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                        transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+            overflow: hidden;
+        }
+
+        .slide.active {
+            opacity: 1;
+            pointer-events: auto;
+            transform: scale(1);
+            z-index: 20;
+        }
+
+        /* Paletas vibrantes inspiradas no Spotify Wrapped */
+        .bg-wrapped-1 { background: linear-gradient(155deg, #0D0D12 0%, #132A1C 50%, #1DB954 135%); }
+        .bg-wrapped-live { background: linear-gradient(155deg, #042F2E 0%, #065F46 48%, #10B981 135%); }
+        .bg-wrapped-2 { background: linear-gradient(155deg, #240046 0%, #5A189A 55%, #FF2E93 125%); }
+        .bg-wrapped-3 { background: radial-gradient(circle at 50% 35%, #16214D 0%, #070B1E 65%, #03050C 100%); }
+        .bg-wrapped-4 { background: linear-gradient(155deg, #FF5100 0%, #FF2E93 58%, #590D82 120%); }
+        .bg-wrapped-5 { background: linear-gradient(160deg, #0F172A 0%, #1E1B4B 48%, #059669 130%); }
+        .bg-wrapped-6 { background: linear-gradient(155deg, #09090B 0%, #18181B 45%, #1DB954 140%); }
+
+        .tabular-clock {
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Formas geométricas animadas de fundo */
+        .shape-blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(2px);
+            opacity: 0.22;
+            pointer-events: none;
+            animation: floatSlow 9s infinite ease-in-out alternate;
+        }
+
+        @keyframes floatSlow {
+            0% { transform: translate(0, 0) rotate(0deg) scale(1); }
+            100% { transform: translate(18px, -22px) rotate(18deg) scale(1.08); }
+        }
+
+        /* Animações de entrada dos elementos */
+        .slide.active .reveal-1 { animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .slide.active .reveal-2 { animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.14s forwards; opacity: 0; }
+        .slide.active .reveal-3 { animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.28s forwards; opacity: 0; }
+        .slide.active .reveal-4 { animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.42s forwards; opacity: 0; }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(24px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Disco de Vinil girando */
+        .vinyl-disc {
+            width: 175px;
+            height: 175px;
+            border-radius: 50%;
+            background: repeating-radial-gradient(
+                #111 0,
+                #111 4px,
+                #1e1e24 5px,
+                #111 7px
+            );
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), inset 0 0 0 3px rgba(255,255,255,0.08);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: spinVinyl 12s linear infinite;
+        }
+
+        @keyframes spinVinyl {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Estilo Polaroid */
+        .polaroid-card {
+            background: #fdfdfd;
+            color: #18181b;
+            padding: 8px 8px 14px 8px;
+            border-radius: 4px;
+            box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
+            transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.28s ease;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .polaroid-card:hover, .polaroid-card:active {
+            transform: scale(1.05) rotate(0deg) !important;
+            z-index: 30;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.65);
+        }
+
+        .polaroid-caption {
+            font-family: var(--font-hand);
+            font-size: 1.25rem;
+            line-height: 1.1;
+            font-weight: 700;
+            color: #1f2937;
+            text-align: center;
+            margin-top: 6px;
+            user-select: text;
+        }
+
+        /* Zonas de toque invisíveis para avançar/voltar stories */
+        .tap-zone-left {
+            position: absolute;
+            top: 82px;
+            bottom: 0;
+            left: 0;
+            width: 30%;
+            z-index: 25;
+        }
+
+        .tap-zone-right {
+            position: absolute;
+            top: 82px;
+            bottom: 0;
+            right: 0;
+            width: 70%;
+            z-index: 25;
+        }
+
+        /* Elementos interativos ficam acima das zonas de toque */
+        .interactive-layer {
+            position: relative;
+            z-index: 35;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Fundo Desfocado Desktop -->
+    <div class="ambient-bg" id="ambientBg"></div>
+
+    <!-- Container Principal -->
+    <main class="story-shell" id="storyShell">
+
+        <!-- Áudio local MP3 (direcione o caminho da sua pasta na constante AUDIO_ASSET_PATH no script) -->
+        <audio id="customAudio" autoplay loop preload="auto"></audio>
+
+        <!-- Barra de Progresso no Topo -->
+        <div class="progress-container" id="progressContainer"></div>
+
+        <!-- Mini Player Superior -->
+        <div class="music-pill">
+            <div class="flex items-center gap-2.5 overflow-hidden">
+                <div class="w-7 h-7 rounded-full bg-gradient-to-tr from-[#1DB954] to-emerald-300 flex items-center justify-center text-black font-black text-xs shrink-0 shadow">
+                    ♫
+                </div>
+                <div class="truncate">
+                    <p class="text-[11px] font-bold text-white truncate leading-tight">In The Moment (Adriatique Remix)</p>
+                    <p class="text-[10px] text-white/70 truncate leading-tight">RÜFÜS DU SOL • Nossa Trilha</p>
+                </div>
+            </div>
+            <button id="audioToggleBtn" type="button" class="interactive-layer flex items-center gap-2 bg-white/15 hover:bg-white/25 px-3 py-1.5 rounded-full text-xs font-bold transition shrink-0" title="Tocar / Pausar música">
+                <div class="eq-bars" id="eqBars">
+                    <span class="eq-bar"></span>
+                    <span class="eq-bar"></span>
+                    <span class="eq-bar"></span>
+                </div>
+                <span id="audioBtnText">Tocar</span>
+            </button>
+        </div>
+
+        <!-- Zonas de Toque (Esquerda volta, Direita avança) -->
+        <div class="tap-zone-left" id="tapLeft" aria-label="Story anterior"></div>
+        <div class="tap-zone-right" id="tapRight" aria-label="Próximo story"></div>
+
+        <!-- =========================================================
+             SLIDE 1: CAPA / INTRO
+             ========================================================= -->
+        <section class="slide bg-wrapped-1 active" data-index="0">
+            <div class="shape-blob w-64 h-64 bg-[#1DB954] -top-12 -right-16"></div>
+            <div class="shape-blob w-52 h-52 bg-emerald-300 bottom-12 -left-16" style="animation-delay: -3s;"></div>
+
+            <div class="reveal-1 mt-2">
+                <span class="inline-block bg-[#1DB954] text-black text-[11px] font-extrabold uppercase tracking-widest px-3 py-1 rounded-full">
+                    Retrospectiva 2026
+                </span>
+            </div>
+
+            <div class="flex flex-col items-center text-center my-auto reveal-2">
+                <div class="vinyl-disc mb-6">
+                    <div class="w-16 h-16 rounded-full bg-gradient-to-br from-[#1DB954] to-emerald-700 border-4 border-zinc-900 flex items-center justify-center">
+                        <div class="w-3 h-3 rounded-full bg-zinc-950"></div>
+                    </div>
+                </div>
+
+                <h1 class="text-4xl sm:text-5xl font-black tracking-tight leading-[1.05]">
+                    Gabriel <span class="text-[#1DB954]">&amp;</span><br>Larissa
+                </h1>
+                <p class="mt-3 text-sm text-white/80 max-w-[280px] font-medium">
+                    O ano em que um único momento mudou todo o nosso ritmo.
+                </p>
+            </div>
+
+            <div class="reveal-3 interactive-layer">
+                <button id="startExperienceBtn" type="button" class="w-full py-4 rounded-full bg-[#1DB954] hover:bg-[#1ed760] active:scale-95 text-black font-extrabold text-base tracking-tight shadow-xl shadow-black/40 transition flex items-center justify-center gap-2">
+                    <span>Toque para começar</span>
+                    <span>→</span>
+                </button>
+                <p class="text-center text-[11px] text-white/55 mt-2.5">
+                    Toque nos lados da tela para navegar • Segure para pausar
+                </p>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             SLIDE 2: CONTADOR AO VIVO (DIAS, HORAS, MINUTOS E SEGUNDOS)
+             ========================================================= -->
+        <section class="slide bg-wrapped-live" data-index="1">
+            <div class="shape-blob w-72 h-72 bg-emerald-400 -top-14 -left-16"></div>
+
+            <div class="reveal-1">
+                <span class="text-xs font-extrabold uppercase tracking-widest text-emerald-300">
+                    Tempo Real • Ao Vivo
+                </span>
+                <h2 class="text-3xl font-black tracking-tight mt-1 leading-tight">
+                    Cada segundo ao seu lado vale por uma vida.
+                </h2>
+            </div>
+
+            <div class="my-auto space-y-4 reveal-2 interactive-layer">
+                <div class="bg-black/35 p-1 rounded-full border border-white/15 grid grid-cols-2 gap-1">
+                    <button type="button" id="modeFirstKissBtn" class="py-2 px-3 rounded-full text-[11px] font-extrabold bg-[#1DB954] text-black transition">
+                        1º Beijo (09/03)
+                    </button>
+                    <button type="button" id="modeOfficialBtn" class="py-2 px-3 rounded-full text-[11px] font-extrabold text-white/75 hover:text-white transition">
+                        Namoro (15/11)
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3 tabular-clock">
+                    <div class="bg-black/40 backdrop-blur-md border border-white/15 rounded-2xl p-4 text-center">
+                        <p class="text-4xl font-black text-[#1DB954]" id="liveDays">0</p>
+                        <p class="text-[11px] font-extrabold uppercase tracking-widest text-white/70 mt-1">Dias</p>
+                    </div>
+                    <div class="bg-black/40 backdrop-blur-md border border-white/15 rounded-2xl p-4 text-center">
+                        <p class="text-4xl font-black text-white" id="liveHours">00</p>
+                        <p class="text-[11px] font-extrabold uppercase tracking-widest text-white/70 mt-1">Horas</p>
+                    </div>
+                    <div class="bg-black/40 backdrop-blur-md border border-white/15 rounded-2xl p-4 text-center">
+                        <p class="text-4xl font-black text-white" id="liveMinutes">00</p>
+                        <p class="text-[11px] font-extrabold uppercase tracking-widest text-white/70 mt-1">Minutos</p>
+                    </div>
+                    <div class="bg-white text-zinc-950 rounded-2xl p-4 text-center shadow-xl">
+                        <p class="text-4xl font-black text-emerald-600" id="liveSeconds">00</p>
+                        <p class="text-[11px] font-extrabold uppercase tracking-widest text-zinc-600 mt-1">Segundos</p>
+                    </div>
+                </div>
+
+                <div class="bg-black/30 border border-white/10 rounded-2xl px-4 py-3 text-center tabular-clock">
+                    <p class="text-xs text-white/85 font-semibold" id="liveTotalSummary">
+                        Calculando nosso tempo exato...
+                    </p>
+                </div>
+            </div>
+
+            <div class="reveal-3 text-center">
+                <p class="text-xs font-semibold text-white/75" id="liveSubtitle">
+                    Contando desde 09 de Março de 2026 às 22:00
+                </p>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             SLIDE 3: A LINHA DO TEMPO (09/03 vs 15/11)
+             ========================================================= -->
+        <section class="slide bg-wrapped-2" data-index="2">
+            <div class="shape-blob w-72 h-72 bg-[#FF2E93] -bottom-20 -right-16"></div>
+
+            <div class="reveal-1">
+                <span class="text-xs font-extrabold uppercase tracking-widest text-pink-300">
+                    Capítulo 01 • Nossa História
+                </span>
+                <h2 class="text-3xl font-black tracking-tight mt-1 leading-tight">
+                    Desde aquele dia, a gente nunca mais se largou.
+                </h2>
+            </div>
+
+            <div class="space-y-3.5 my-auto reveal-2">
+                <!-- Card 09 de Março -->
+                <div class="bg-black/35 backdrop-blur-md border border-white/15 rounded-2xl p-4">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-[#FF2E93]">09 de Março de 2026</span>
+                        <span class="text-lg">💋</span>
+                    </div>
+                    <p class="text-lg font-extrabold mt-1">O Nosso Primeiro Beijo</p>
+                    <p class="text-xs text-white/75 mt-1 leading-relaxed">
+                        Onde tudo começou de verdade. A partir daquela noite, viramos companhia obrigatória um do outro.
+                    </p>
+                </div>
+
+                <!-- Card 15 de Novembro -->
+                <div class="bg-black/35 backdrop-blur-md border border-white/15 rounded-2xl p-4">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-amber-300">15 de Novembro de 2026</span>
+                        <span class="text-lg">💍</span>
+                    </div>
+                    <p class="text-lg font-extrabold mt-1">Início Oficial do Namoro</p>
+                    <p class="text-xs text-white/75 mt-1 leading-relaxed">
+                        Depois de meses vivendo como um só, oficializamos o que o coração já sabia há muito tempo.
+                    </p>
+                </div>
+
+                <!-- Contador Dinâmico -->
+                <div class="bg-white text-zinc-950 rounded-2xl p-4 flex items-center justify-between shadow-lg">
+                    <div>
+                        <p class="text-[11px] font-extrabold uppercase tracking-wider text-purple-700">Juntos sem parar há</p>
+                        <p class="text-3xl font-black tracking-tight" id="daysTogetherCount">281 dias</p>
+                    </div>
+                    <div class="text-right">
+                        <span class="inline-block bg-purple-100 text-purple-800 text-xs font-extrabold px-3 py-1.5 rounded-xl">
+                            100% Grudados
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="reveal-3 text-center">
+                <p class="text-xs font-semibold text-white/70">E esse é só o começo da nossa playlist...</p>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             SLIDE 4: CONSTELAÇÃO DO PRIMEIRO BEIJO (SJC - 09/03/2026 22H)
+             ========================================================= -->
+        <section class="slide bg-wrapped-3" data-index="3">
+            <div class="reveal-1">
+                <span class="text-xs font-extrabold uppercase tracking-widest text-sky-300">
+                    O Universo Registrou
+                </span>
+                <h2 class="text-2xl sm:text-3xl font-black tracking-tight mt-0.5 leading-tight">
+                    O céu no exato instante do nosso primeiro beijo
+                </h2>
+            </div>
+
+            <!-- Mapa Celeste Interativo em Canvas -->
+            <div class="my-auto flex flex-col items-center reveal-2">
+                <div class="relative w-full max-w-[310px] aspect-square rounded-full p-2 bg-gradient-to-b from-sky-400/30 to-indigo-500/10 shadow-[0_0_50px_rgba(56,189,248,0.22)]">
+                    <canvas id="starMapCanvas" class="w-full h-full rounded-full block bg-[#040714]"></canvas>
+                </div>
+
+                <!-- Placa de Coordenadas -->
+                <div class="mt-4 bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl px-4 py-2.5 text-center w-full">
+                    <p class="text-xs font-extrabold tracking-wider text-sky-300 uppercase">
+                        09 de Março de 2026 • 22:00
+                    </p>
+                    <p class="text-[11px] text-white/80 font-medium mt-0.5">
+                        São José dos Campos, SP • 23°10'S 45°53'O
+                    </p>
+                </div>
+            </div>
+
+            <div class="reveal-3 text-center">
+                <p class="text-xs text-white/75 leading-relaxed">
+                    Com <strong class="text-white">Órion</strong> brilhando a oeste e o <strong class="text-white">Cruzeiro do Sul</strong> subindo no horizonte, as estrelas alinharam o nosso destino.
+                </p>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             SLIDE 5: SEUS NÚMEROS EM 2026 (ESTATÍSTICAS)
+             ========================================================= -->
+        <section class="slide bg-wrapped-4" data-index="4">
+            <div class="shape-blob w-60 h-60 bg-yellow-300 -top-10 -left-16"></div>
+
+            <div class="reveal-1">
+                <span class="text-xs font-extrabold uppercase tracking-widest text-amber-200">
+                    Dados Comprovados
+                </span>
+                <h2 class="text-3xl font-black tracking-tight mt-1 leading-tight">
+                    A química de vocês em números
+                </h2>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 my-auto reveal-2">
+                <div class="bg-black/30 backdrop-blur-md border border-white/15 rounded-2xl p-4 flex flex-col justify-between">
+                    <span class="text-2xl">🔥</span>
+                    <div class="mt-4">
+                        <p class="text-3xl font-black">100%</p>
+                        <p class="text-xs font-semibold text-white/80 mt-1">Inseparáveis desde 09 de Março</p>
+                    </div>
+                </div>
+
+                <div class="bg-black/30 backdrop-blur-md border border-white/15 rounded-2xl p-4 flex flex-col justify-between">
+                    <span class="text-2xl">⏳</span>
+                    <div class="mt-4">
+                        <p class="text-3xl font-black">∞ hrs</p>
+                        <p class="text-xs font-semibold text-white/80 mt-1">De conversas, risadas e rolês</p>
+                    </div>
+                </div>
+
+                <div class="col-span-2 bg-white text-zinc-950 rounded-2xl p-4 shadow-xl">
+                    <p class="text-[11px] font-extrabold uppercase tracking-wider text-[#FF2E93]">Aura do Casal em 2026</p>
+                    <p class="text-2xl font-black mt-0.5">Sintonia Rara &amp; In The Moment</p>
+                    <p class="text-xs text-zinc-600 font-medium mt-1">
+                        Vocês transformaram cada encontro simples no melhor momento da semana.
+                    </p>
+                </div>
+            </div>
+
+            <div class="reveal-3 text-center">
+                <p class="text-xs font-semibold text-white/80">Compatibilidade musical e de alma: Imbatível.</p>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             SLIDE 6: GALERIA POLAROID (3 FOTOS INTERATIVAS)
+             ========================================================= -->
+        <section class="slide bg-wrapped-5" data-index="5">
+            <div class="reveal-1">
+                <span class="text-xs font-extrabold uppercase tracking-widest text-emerald-300">
+                    Nossos Highlights
+                </span>
+                <h2 class="text-2xl sm:text-3xl font-black tracking-tight mt-0.5 leading-tight">
+                    Momentos que ficaram eternizados
+                </h2>
+                <p class="text-[11px] text-white/75 mt-0.5">
+                    Toque em qualquer Polaroid para escolher suas fotos!
+                </p>
+            </div>
+
+            <!-- Input oculto para upload de fotos pelo navegador -->
+            <input type="file" id="polaroidFileInput" accept="image/*" class="hidden">
+
+            <!-- Mural com 3 Polaroids -->
+            <div class="my-auto flex flex-col gap-3 reveal-2 interactive-layer">
+                <!-- Linha superior com 2 Polaroids lado a lado -->
+                <div class="grid grid-cols-2 gap-3">
+                    <!-- Polaroid 1 -->
+                    <div class="polaroid-card -rotate-2" data-photo-slot="0" onclick="triggerPhotoUpload(0)">
+                        <div class="aspect-square w-full bg-zinc-200 overflow-hidden relative flex items-center justify-center">
+                            <img id="polaroidImg0" src="" alt="Nosso primeiro date" class="w-full h-full object-cover hidden">
+                            <div id="polaroidPlaceholder0" class="flex flex-col items-center justify-center text-zinc-500 p-2 text-center">
+                                <span class="text-2xl mb-1">🍷</span>
+                                <span class="text-[10px] font-bold uppercase tracking-wider">+ Adicionar Foto</span>
+                            </div>
+                        </div>
+                        <p class="polaroid-caption" contenteditable="true" onclick="event.stopPropagation()">Nosso primeiro date</p>
+                    </div>
+
+                    <!-- Polaroid 2 -->
+                    <div class="polaroid-card rotate-2" data-photo-slot="1" onclick="triggerPhotoUpload(1)">
+                        <div class="aspect-square w-full bg-zinc-200 overflow-hidden relative flex items-center justify-center">
+                            <img id="polaroidImg1" src="" alt="Nosso primeiro festival" class="w-full h-full object-cover hidden">
+                            <div id="polaroidPlaceholder1" class="flex flex-col items-center justify-center text-zinc-500 p-2 text-center">
+                                <span class="text-2xl mb-1">🎪</span>
+                                <span class="text-[10px] font-bold uppercase tracking-wider">+ Adicionar Foto</span>
+                            </div>
+                        </div>
+                        <p class="polaroid-caption" contenteditable="true" onclick="event.stopPropagation()">Nosso primeiro festival</p>
+                    </div>
+                </div>
+
+                <!-- Linha inferior com 1 Polaroid centralizada -->
+                <div class="w-[56%] mx-auto">
+                    <!-- Polaroid 3 -->
+                    <div class="polaroid-card -rotate-1" data-photo-slot="2" onclick="triggerPhotoUpload(2)">
+                        <div class="aspect-[4/3] w-full bg-zinc-200 overflow-hidden relative flex items-center justify-center">
+                            <img id="polaroidImg2" src="" alt="Nossa primeira viagem" class="w-full h-full object-cover hidden">
+                            <div id="polaroidPlaceholder2" class="flex flex-col items-center justify-center text-zinc-500 p-2 text-center">
+                                <span class="text-2xl mb-1">✈️</span>
+                                <span class="text-[10px] font-bold uppercase tracking-wider">+ Adicionar Foto</span>
+                            </div>
+                        </div>
+                        <p class="polaroid-caption" contenteditable="true" onclick="event.stopPropagation()">Nossa primeira viagem</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="reveal-3 text-center">
+                <p class="text-[11px] text-white/65">Dica: Você também pode tocar nas legendas para editar o texto.</p>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             SLIDE 7: CARD FINAL / ARTISTA Nº 1 & MENSAGEM
+             ========================================================= -->
+        <section class="slide bg-wrapped-6" data-index="6">
+            <div class="shape-blob w-72 h-72 bg-[#1DB954] -top-16 -right-16"></div>
+
+            <div class="reveal-1">
+                <span class="text-xs font-extrabold uppercase tracking-widest text-[#1DB954]">
+                    Resumo Oficial 2026
+                </span>
+                <h2 class="text-3xl font-black tracking-tight mt-0.5">
+                    Meu Amor Nº 1
+                </h2>
+            </div>
+
+            <!-- Card Estilo Spotify Share -->
+            <div class="my-auto bg-gradient-to-b from-zinc-800/90 to-zinc-950/95 border border-white/15 rounded-3xl p-5 shadow-2xl reveal-2">
+                <div class="flex items-center gap-3.5 pb-4 border-b border-white/10">
+                    <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#1DB954] via-emerald-500 to-teal-700 flex items-center justify-center text-2xl font-black text-black shadow-lg shrink-0">
+                        G&amp;L
+                    </div>
+                    <div>
+                        <span class="text-[10px] font-extrabold uppercase tracking-widest text-[#1DB954]">Melhor Escolha do Ano</span>
+                        <h3 class="text-xl font-black leading-tight">Gabriel &amp; Larissa</h3>
+                        <p class="text-xs text-white/65">Desde 09/03 • Oficiais em 15/11/2026</p>
+                    </div>
+                </div>
+
+                <div class="py-3.5 space-y-2.5">
+                    <div class="flex justify-between text-xs">
+                        <span class="text-white/60 font-semibold">Primeiro Beijo</span>
+                        <span class="font-bold">São José dos Campos • 22h</span>
+                    </div>
+                    <div class="flex justify-between text-xs">
+                        <span class="text-white/60 font-semibold">Música Tema</span>
+                        <span class="font-bold text-[#1DB954]">In The Moment (Adriatique)</span>
+                    </div>
+                    <div class="flex justify-between text-xs">
+                        <span class="text-white/60 font-semibold">Próximos Anos</span>
+                        <span class="font-bold">Todos ao seu lado ❤️</span>
+                    </div>
+                </div>
+
+                <div class="bg-white/5 rounded-2xl p-3.5 mt-1">
+                    <p class="text-xs text-white/90 italic leading-relaxed text-center">
+                        "Larissa, desde aquele 9 de março eu soube que não queria mais soltar a sua mão. Obrigado por fazer de 2026 o melhor ano da minha vida. Te amo!"
+                    </p>
+                </div>
+            </div>
+
+            <div class="reveal-3 interactive-layer flex gap-2.5">
+                <button id="restartBtn" type="button" class="flex-1 py-3.5 rounded-full bg-white text-black font-extrabold text-sm hover:bg-zinc-200 active:scale-95 transition">
+                    ↺ Rever Retrospectiva
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        /* =========================================================================
+           1. CONTADOR AO VIVO (DIAS, HORAS, MINUTOS E SEGUNDOS)
+           ========================================================================= */
+        const DATE_FIRST_KISS = new Date(2026, 2, 9, 22, 0, 0);   // 09/03/2026 às 22:00
+        const DATE_OFFICIAL   = new Date(2026, 10, 15, 0, 0, 0);  // 15/11/2026 às 00:00
+        let counterMode = 'firstKiss';
+
+        const modeFirstKissBtn = document.getElementById('modeFirstKissBtn');
+        const modeOfficialBtn = document.getElementById('modeOfficialBtn');
+
+        function setCounterMode(mode) {
+            counterMode = mode;
+            if (mode === 'firstKiss') {
+                modeFirstKissBtn.className = 'py-2 px-3 rounded-full text-[11px] font-extrabold bg-[#1DB954] text-black transition';
+                modeOfficialBtn.className = 'py-2 px-3 rounded-full text-[11px] font-extrabold text-white/75 hover:text-white transition';
+                document.getElementById('liveSubtitle').textContent = 'Contando desde 09 de Março de 2026 às 22:00';
+            } else {
+                modeOfficialBtn.className = 'py-2 px-3 rounded-full text-[11px] font-extrabold bg-[#1DB954] text-black transition';
+                modeFirstKissBtn.className = 'py-2 px-3 rounded-full text-[11px] font-extrabold text-white/75 hover:text-white transition';
+                document.getElementById('liveSubtitle').textContent = 'Contando desde 15 de Novembro de 2026';
+            }
+            updateLiveRelationshipClock();
+        }
+
+        modeFirstKissBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            setCounterMode('firstKiss');
+        });
+
+        modeOfficialBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            setCounterMode('official');
+        });
+
+        function updateLiveRelationshipClock() {
+            try {
+                const now = new Date();
+                const startDate = counterMode === 'firstKiss' ? DATE_FIRST_KISS : DATE_OFFICIAL;
+                const diffMs = Math.max(0, now - startDate);
+
+                const totalSeconds = Math.floor(diffMs / 1000);
+                const totalMinutes = Math.floor(totalSeconds / 60);
+                const totalHours = Math.floor(totalMinutes / 60);
+                const days = Math.floor(totalHours / 24);
+
+                const hours = totalHours % 24;
+                const minutes = totalMinutes % 60;
+                const seconds = totalSeconds % 60;
+
+                document.getElementById('liveDays').textContent = days.toLocaleString('pt-BR');
+                document.getElementById('liveHours').textContent = String(hours).padStart(2, '0');
+                document.getElementById('liveMinutes').textContent = String(minutes).padStart(2, '0');
+                document.getElementById('liveSeconds').textContent = String(seconds).padStart(2, '0');
+
+                document.getElementById('liveTotalSummary').innerHTML =
+                    `Já são <strong class="text-[#1DB954]">${totalHours.toLocaleString('pt-BR')} horas</strong> ou <strong class="text-white">${totalMinutes.toLocaleString('pt-BR')} minutos</strong> grudados!`;
+
+                const kissDiffDays = Math.floor(Math.max(0, now - DATE_FIRST_KISS) / (1000 * 60 * 60 * 24));
+                const daysEl = document.getElementById('daysTogetherCount');
+                if (daysEl) daysEl.textContent = `${kissDiffDays} dias`;
+            } catch (e) {
+                console.warn('Erro ao calcular tempo:', e);
+            }
+        }
+
+        updateLiveRelationshipClock();
+        setInterval(updateLiveRelationshipClock, 1000);
+
+        /* =========================================================================
+           2. MOTOR DE NAVEGAÇÃO DOS STORIES (PROGRESSO, TOQUE E PAUSA)
+           ========================================================================= */
+        const slides = Array.from(document.querySelectorAll('.slide'));
+        const progressContainer = document.getElementById('progressContainer');
+        const ambientBg = document.getElementById('ambientBg');
+        const STORY_DURATION = 9500;
+        let currentSlide = 0;
+        let progress = 0;
+        let isPaused = false;
+        let lastFrameTime = performance.now();
+
+        const ambientGradients = [
+            'radial-gradient(circle at 30% 30%, #1DB954 0%, #09090b 70%)',
+            'radial-gradient(circle at 40% 40%, #10B981 0%, #065F46 65%, #09090b 100%)',
+            'radial-gradient(circle at 70% 30%, #7D2AE8 0%, #FF2E93 65%, #09090b 100%)',
+            'radial-gradient(circle at 50% 40%, #1E3A8A 0%, #040714 75%)',
+            'radial-gradient(circle at 30% 60%, #FF5100 0%, #FF2E93 65%, #09090b 100%)',
+            'radial-gradient(circle at 60% 40%, #059669 0%, #1E1B4B 70%)',
+            'radial-gradient(circle at 50% 50%, #1DB954 0%, #09090b 75%)'
+        ];
+
+        slides.forEach((_, idx) => {
+            const seg = document.createElement('div');
+            seg.className = 'progress-segment';
+            const fill = document.createElement('div');
+            fill.className = 'progress-fill';
+            fill.id = `progress-fill-${idx}`;
+            seg.appendChild(fill);
+            progressContainer.appendChild(seg);
+        });
+
+        function goToSlide(index) {
+            if (index < 0) index = 0;
+            if (index >= slides.length) {
+                index = slides.length - 1;
+                progress = 100;
+                updateProgressBars();
+                return;
+            }
+
+            currentSlide = index;
+            progress = 0;
+
+            slides.forEach((slide, i) => {
+                slide.classList.toggle('active', i === currentSlide);
+            });
+
+            if (ambientBg && ambientGradients[currentSlide]) {
+                ambientBg.style.background = ambientGradients[currentSlide];
+            }
+
+            if (currentSlide === 3) {
+                drawStarMap();
+            }
+
+            updateProgressBars();
+        }
+
+        function updateProgressBars() {
+            slides.forEach((_, i) => {
+                const fill = document.getElementById(`progress-fill-${i}`);
+                if (!fill) return;
+                if (i < currentSlide) fill.style.width = '100%';
+                else if (i > currentSlide) fill.style.width = '0%';
+                else fill.style.width = `${Math.min(progress, 100)}%`;
+            });
+        }
+
+        function storyLoop(now) {
+            const delta = now - lastFrameTime;
+            lastFrameTime = now;
+
+            if (!isPaused && currentSlide < slides.length) {
+                progress += (delta / STORY_DURATION) * 100;
+                if (progress >= 100) {
+                    if (currentSlide < slides.length - 1) {
+                        goToSlide(currentSlide + 1);
+                    } else {
+                        progress = 100;
+                    }
+                }
+                updateProgressBars();
+            }
+            requestAnimationFrame(storyLoop);
+        }
+        requestAnimationFrame(storyLoop);
+
+        let pressTimer = null;
+        let isLongPress = false;
+
+        function handlePressStart() {
+            isLongPress = false;
+            pressTimer = setTimeout(() => {
+                isLongPress = true;
+                isPaused = true;
+            }, 180);
+        }
+
+        function handlePressEnd(direction) {
+            clearTimeout(pressTimer);
+            if (isLongPress) {
+                isPaused = false;
+                isLongPress = false;
+                return;
+            }
+            if (direction === 'prev') goToSlide(currentSlide - 1);
+            if (direction === 'next') goToSlide(currentSlide + 1);
+        }
+
+        const tapLeft = document.getElementById('tapLeft');
+        const tapRight = document.getElementById('tapRight');
+
+        tapLeft.addEventListener('pointerdown', handlePressStart);
+        tapLeft.addEventListener('pointerup', () => handlePressEnd('prev'));
+
+        tapRight.addEventListener('pointerdown', handlePressStart);
+        tapRight.addEventListener('pointerup', () => handlePressEnd('next'));
+
+        document.getElementById('startExperienceBtn').addEventListener('click', () => {
+            startAudioExperience();
+            goToSlide(1);
+        });
+
+        document.getElementById('restartBtn').addEventListener('click', () => {
+            goToSlide(0);
+        });
+
+        window.addEventListener('keydown', (e) => {
+            if (document.activeElement && document.activeElement.isContentEditable) return;
+            if (e.key === 'ArrowRight' || e.key === ' ') goToSlide(currentSlide + 1);
+            if (e.key === 'ArrowLeft') goToSlide(currentSlide - 1);
+        });
+
+        /* =========================================================================
+           3. MAPA CELESTE PRECISO: SÃO JOSÉ DOS CAMPOS - 09/03/2026 ÀS 22:00
+           ========================================================================= */
+        function drawStarMap() {
+            const canvas = document.getElementById('starMapCanvas');
+            if (!canvas) return;
+            const dpr = window.devicePixelRatio || 1;
+            const rect = canvas.getBoundingClientRect();
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+
+            const ctx = canvas.getContext('2d');
+            ctx.scale(dpr, dpr);
+
+            const w = rect.width;
+            const h = rect.height;
+            const cx = w / 2;
+            const cy = h / 2;
+            const radius = Math.min(cx, cy) - 6;
+
+            const skyGrad = ctx.createRadialGradient(cx, cy, 10, cx, cy, radius);
+            skyGrad.addColorStop(0, '#0D1B3E');
+            skyGrad.addColorStop(0.7, '#060C21');
+            skyGrad.addColorStop(1, '#02040A');
+            ctx.fillStyle = skyGrad;
+            ctx.beginPath();
+            ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+            ctx.lineWidth = 1;
+            [0.33, 0.66, 0.96].forEach(r => {
+                ctx.beginPath();
+                ctx.arc(cx, cy, radius * r, 0, Math.PI * 2);
+                ctx.stroke();
+            });
+
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(-0.68);
+            const mwGrad = ctx.createLinearGradient(0, -45, 0, 45);
+            mwGrad.addColorStop(0, 'rgba(56, 189, 248, 0)');
+            mwGrad.addColorStop(0.5, 'rgba(125, 211, 252, 0.08)');
+            mwGrad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+            ctx.fillStyle = mwGrad;
+            ctx.fillRect(-radius, -45, radius * 2, 90);
+            ctx.restore();
+
+            for (let i = 0; i < 150; i++) {
+                const angle = (i * 137.508) * (Math.PI / 180);
+                const dist = Math.sqrt((i % 100) / 100) * (radius * 0.94);
+                const sx = cx + Math.cos(angle) * dist;
+                const sy = cy + Math.sin(angle) * dist;
+                const size = (i % 4 === 0) ? 1.4 : 0.8;
+                ctx.fillStyle = `rgba(255, 255, 255, ${0.25 + (i % 5) * 0.12})`;
+                ctx.beginPath();
+                ctx.arc(sx, sy, size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            ctx.fillStyle = 'rgba(186, 230, 253, 0.75)';
+            ctx.font = '700 10px "Plus Jakarta Sans", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('N', cx, cy - radius + 14);
+            ctx.fillText('S', cx, cy + radius - 6);
+            ctx.fillText('L', cx - radius + 11, cy + 3);
+            ctx.fillText('O', cx + radius - 11, cy + 3);
+
+            const constellations = [
+                {
+                    name: 'ÓRION',
+                    labelPos: [0.58, -0.36],
+                    stars: [
+                        [0.48, -0.22, 2.6, '#fbbf24'],
+                        [0.64, -0.20, 2.2, '#bae6fd'],
+                        [0.54, -0.14, 2.0, '#ffffff'],
+                        [0.57, -0.13, 2.1, '#ffffff'],
+                        [0.60, -0.12, 2.0, '#ffffff'],
+                        [0.52, -0.04, 2.2, '#bae6fd'],
+                        [0.67, -0.03, 2.8, '#7dd3fc']
+                    ],
+                    lines: [[0,1], [0,2], [1,4], [2,3], [3,4], [2,5], [4,6], [5,6]]
+                },
+                {
+                    name: 'CÃO MAIOR (SÍRIUS)',
+                    labelPos: [0.34, 0.08],
+                    stars: [
+                        [0.36, -0.02, 3.6, '#e0f2fe'],
+                        [0.42, 0.03, 1.9, '#ffffff'],
+                        [0.31, 0.05, 1.8, '#ffffff'],
+                        [0.34, 0.14, 2.2, '#bae6fd'],
+                        [0.27, 0.16, 1.8, '#ffffff']
+                    ],
+                    lines: [[0,1], [0,2], [1,3], [2,3], [3,4]]
+                },
+                {
+                    name: 'CRUZEIRO DO SUL',
+                    labelPos: [-0.36, 0.56],
+                    stars: [
+                        [-0.36, 0.36, 2.5, '#bae6fd'],
+                        [-0.33, 0.49, 2.8, '#7dd3fc'],
+                        [-0.41, 0.42, 2.4, '#bae6fd'],
+                        [-0.28, 0.43, 2.1, '#ffffff'],
+                        [-0.32, 0.45, 1.5, '#fde68a']
+                    ],
+                    lines: [[0,1], [2,3]]
+                },
+                {
+                    name: 'CANOPUS',
+                    labelPos: [0.06, 0.28],
+                    stars: [
+                        [0.05, 0.21, 3.2, '#fef08a'],
+                        [-0.04, 0.25, 1.9, '#ffffff'],
+                        [-0.12, 0.31, 2.0, '#bae6fd']
+                    ],
+                    lines: [[0,1], [1,2]]
+                },
+                {
+                    name: 'LEÃO',
+                    labelPos: [-0.45, -0.42],
+                    stars: [
+                        [-0.42, -0.28, 2.5, '#bae6fd'],
+                        [-0.46, -0.35, 1.9, '#ffffff'],
+                        [-0.52, -0.38, 2.0, '#fde68a'],
+                        [-0.56, -0.31, 1.7, '#ffffff'],
+                        [-0.34, -0.33, 2.1, '#ffffff']
+                    ],
+                    lines: [[0,1], [1,2], [2,3], [0,4], [1,4]]
+                }
+            ];
+
+            constellations.forEach(c => {
+                ctx.strokeStyle = 'rgba(125, 211, 252, 0.42)';
+                ctx.lineWidth = 1.1;
+                c.lines.forEach(([a, b]) => {
+                    const [ax, ay] = c.stars[a];
+                    const [bx, by] = c.stars[b];
+                    ctx.beginPath();
+                    ctx.moveTo(cx + ax * radius, cy + ay * radius);
+                    ctx.lineTo(cx + bx * radius, cy + by * radius);
+                    ctx.stroke();
+                });
+
+                c.stars.forEach(([sx, sy, sRadius, color]) => {
+                    const px = cx + sx * radius;
+                    const py = cy + sy * radius;
+
+                    const glow = ctx.createRadialGradient(px, py, 0, px, py, sRadius * 3.2);
+                    glow.addColorStop(0, color);
+                    glow.addColorStop(1, 'rgba(56, 189, 248, 0)');
+                    ctx.fillStyle = glow;
+                    ctx.beginPath();
+                    ctx.arc(px, py, sRadius * 3.2, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = '#ffffff';
+                    ctx.beginPath();
+                    ctx.arc(px, py, sRadius * 0.55, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+
+                ctx.fillStyle = 'rgba(224, 242, 254, 0.85)';
+                ctx.font = '700 8.5px "Plus Jakarta Sans", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(c.name, cx + c.labelPos[0] * radius, cy + c.labelPos[1] * radius);
+            });
+        }
+
+        window.addEventListener('resize', () => {
+            if (currentSlide === 3) drawStarMap();
+        });
+
+        /* =========================================================================
+           4. FOTOS DAS POLAROIDS (FIXAS POR PASTA OU UPLOAD AO VIVO NA TELA)
+           Se quiser deixar as fotos já carregadas ao abrir, coloque o caminho delas
+           abaixo (ex: './assets/foto1.jpg'). Deixe '' para usar o botão de upload.
+           ========================================================================= */
+        const POLAROID_PHOTOS = [
+            './img/date.jpeg', // Foto 1: Nosso primeiro date (ex: './assets/date.jpg')
+            './img/festival.jpeg', // Foto 2: Nosso primeiro festival (ex: './assets/festival.jpg')
+            './img/viagem.jpeg'  // Foto 3: Nossa primeira viagem (ex: './assets/viagem.jpg')
+        ];
+
+        POLAROID_PHOTOS.forEach((photoPath, idx) => {
+            if (photoPath) {
+                const imgEl = document.getElementById(`polaroidImg${idx}`);
+                const placeholderEl = document.getElementById(`polaroidPlaceholder${idx}`);
+                if (imgEl && placeholderEl) {
+                    imgEl.src = photoPath;
+                    imgEl.classList.remove('hidden');
+                    placeholderEl.classList.add('hidden');
+                }
+            }
+        });
+
+        let activePhotoSlot = 0;
+        const fileInput = document.getElementById('polaroidFileInput');
+
+        window.triggerPhotoUpload = function(slotIndex) {
+            activePhotoSlot = slotIndex;
+            isPaused = true;
+            fileInput.click();
+        };
+
+        fileInput.addEventListener('change', function(event) {
+            isPaused = false;
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const imgEl = document.getElementById(`polaroidImg${activePhotoSlot}`);
+                const placeholderEl = document.getElementById(`polaroidPlaceholder${activePhotoSlot}`);
+                if (imgEl && placeholderEl) {
+                    imgEl.src = e.target.result;
+                    imgEl.classList.remove('hidden');
+                    placeholderEl.classList.add('hidden');
+                }
+            };
+            reader.readAsDataURL(file);
+            fileInput.value = '';
+        });
+
+        /* =========================================================================
+           5. TRILHA SONORA: ASSET LOCAL DE ÁUDIO
+           Coloque o caminho da sua pasta/arquivo na constante abaixo:
+           ========================================================================= */
+        const AUDIO_ASSET_PATH = './img/RÜFÜS DU SOL - In the Moment (Adriatique Extended Remix).wav'; // <-- Direcione aqui sua pasta e arquivo
+
+        const audioToggleBtn = document.getElementById('audioToggleBtn');
+        const audioBtnText = document.getElementById('audioBtnText');
+        const eqBars = document.getElementById('eqBars');
+        const customAudio = document.getElementById('customAudio');
+
+        customAudio.src = AUDIO_ASSET_PATH;
+        let isAudioPlaying = false;
+
+        function setAudioUI(playing) {
+            isAudioPlaying = playing;
+            if (playing) {
+                eqBars.classList.remove('playing');
+                void eqBars.offsetWidth;
+                eqBars.classList.add('playing');
+                audioBtnText.textContent = 'Pausar';
+            } else {
+                eqBars.classList.remove('playing');
+                audioBtnText.textContent = 'Tocar';
+            }
+        }
+
+        function startAudioExperience() {
+            customAudio.play().then(() => {
+                setAudioUI(true);
+            }).catch(() => {
+                setAudioUI(false);
+            });
+        }
+
+        function stopAudioExperience() {
+            customAudio.pause();
+            setAudioUI(false);
+        }
+
+        audioToggleBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (isAudioPlaying) {
+                stopAudioExperience();
+            } else {
+                startAudioExperience();
+            }
+        });
+
+        // Tenta iniciar automaticamente ao carregar a página
+        window.addEventListener('load', () => {
+            startAudioExperience();
+        });
+
+        // Garante que toque no primeiro toque/clique na tela caso o navegador bloqueie autoplay
+        function unlockAudioOnFirstGesture() {
+            if (!isAudioPlaying) {
+                customAudio.play().then(() => {
+                    setAudioUI(true);
+                    document.removeEventListener('pointerdown', unlockAudioOnFirstGesture, true);
+                    document.removeEventListener('touchstart', unlockAudioOnFirstGesture, true);
+                    document.removeEventListener('click', unlockAudioOnFirstGesture, true);
+                }).catch(() => {});
+            } else {
+                document.removeEventListener('pointerdown', unlockAudioOnFirstGesture, true);
+                document.removeEventListener('touchstart', unlockAudioOnFirstGesture, true);
+                document.removeEventListener('click', unlockAudioOnFirstGesture, true);
+            }
+        }
+
+        document.addEventListener('pointerdown', unlockAudioOnFirstGesture, true);
+        document.addEventListener('touchstart', unlockAudioOnFirstGesture, true);
+        document.addEventListener('click', unlockAudioOnFirstGesture, true);
+    </script>
+</body>
+</html>
